@@ -1,0 +1,94 @@
+# =========================
+# Environment variables
+# =========================
+.env
+.env/
+.env.*
+!.env.example
+
+# =========================
+# Dependency directories
+# =========================
+node_modules/
+jspm_packages/
+venv/
+.venv/
+env/
+
+# =========================
+# Build outputs
+# =========================
+dist/
+build/
+.next/
+out/
+bin/
+obj/
+
+# =========================
+# Python
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.tox/
+.nox/
+.hypothesis/
+nosetests.xml
+coverage.xml
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# =========================
+# Logs
+# =========================
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# System Files
+# =========================
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# =========================
+# IDEs
+# =========================
+.vscode/
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+
+# =========================
+# Docker
+# =========================
+.docker/
+
+# Local data directories
+postgres_data/
+mongo_data/
+redis_data/
+minio_data/
+ollama_models/
+n8n_data/
+
+# =========================
+# Misc
+# =========================
+.cache/
+.parcel-cache/
+.turbo/
+.vercel/
+*.tsbuildinfo

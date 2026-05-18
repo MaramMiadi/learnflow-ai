@@ -1,0 +1,145 @@
+
+
+networks:
+  learnflow-network:
+    driver: bridge
+
+volumes:
+  pg_data:
+  mongo_data:
+  redis_data:
+  minio_data:
+  n8n_data:
+
+services:
+  nginx-gateway:
+    build:
+      context: ./nginx
+    container_name: nginx-gateway
+    ports:
+      - "80:80"
+    networks:
+      - learnflow-network
+    depends_on:
+      - learning-frontend
+      - user-service
+      - course-service
+    restart: unless-stopped
+
+  learning-frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: learning-frontend
+    networks:
+      - learnflow-network
+    restart: unless-stopped
+
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user-service/Dockerfile
+    container_name: user-service
+    env_file: .env
+    networks:
+      - learnflow-network
+    depends_on:
+      - mongodb
+    restart: unless-stopped
+
+  course-service:
+    build:
+      context: ./services/course-service
+    container_name: course-service
+    env_file: .env
+    networks:
+      - learnflow-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  analytics-service:
+    build:
+      context: ./services/analytics-service
+    container_name: analytics-service
+    env_file: .env
+    networks:
+      - learnflow-network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  ai-tutor-service:
+    build:
+      context: ./services/ai-tutor-service
+    container_name: ai-tutor-service
+    env_file: .env
+    networks:
+      - learnflow-network
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n-automation
+    env_file: .env
+    networks:
+      - learnflow-network
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-learnflow}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    networks:
+      - learnflow-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mongodb:
+    image: mongo:6
+    container_name: mongodb
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - learnflow-network
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    volumes:
+      - redis_data:/data
+    networks:
+      - learnflow-network
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio
+    container_name: minio
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-admin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-password123}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - learnflow-network
+    restart: unless-stopped
+
+

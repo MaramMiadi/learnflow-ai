@@ -1,0 +1,23 @@
+# Dependencies (installed inside Docker)
+**/node_modules
+
+# Git
+.git
+.gitignore
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# Build outputs (built inside Docker)
+**/dist
+**/.next
+
+# Dev tools
+.npm
+legacy-ui
+
+# OS files
+.DS_Store
+Thumbs.db
